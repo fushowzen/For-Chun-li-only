@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Card</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: sans-serif;
+}
+
+div.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: white;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    overflow: hidden;
+}
+
+div.slide.active { opacity: 1; }
+
+div.slide::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.3);
+    z-index: 0;
+}
+
+h1 {
+    font-size: 50px;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 30px;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+button {
+    font-size: 25px;
+    padding: 15px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    margin: 10px;
+    position: relative;
+    z-index: 2;
+    color: white;
+}
+
+#Yes {
+    background-color: green;
+    animation: pulse 0.5s infinite;
+}
+
+#Yes:hover { animation: pulse 0.5s infinite; }
+
+#No {
+    background-color: red;
+    position: fixed;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Heart confetti */
+.heart {
+    position: absolute;
+    background-color: pink;
+    clip-path: polygon(50% 0%, 61% 14%, 75% 14%, 85% 25%, 85% 37%, 75% 50%, 50% 70%, 25% 50%, 15% 37%, 15% 25%, 25% 14%, 39% 14%);
+    opacity: 0.8;
+    animation: floatMessy linear infinite;
+}
+
+@keyframes floatMessy {
+    0% {
+        transform: translate(var(--x, 0), var(--y, 100vh)) scale(var(--s,1)) rotate(var(--r,0deg));
+        opacity: 0.8;
+    }
+    50% { opacity: 1; }
+    100% {
+        transform: translate(calc(var(--x,0) + var(--dx,0px)), -100px) scale(calc(var(--s,1)*1.2)) rotate(calc(var(--r,0deg) + 360deg));
+        opacity: 0;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<div id="slide1" class="slide active" style="background-image: url('background.png.jpg');">
+    <h1>Will you be my Valentine? ❤️</h1>
+    <button id="Yes">Yes!</button>
+    <button id="No">No</button>
+</div>
+
+<!-- Slide 2 -->
+<div id="slide2" class="slide" style="background-image: url('bg2.png.jpg');">
+    <h1>My Forever Valentine, Chun-li 💖</h1>
+</div>
+
+<script>
+const yesBtn = document.getElementById("Yes");
+const noBtn = document.getElementById("No");
+const slide1 = document.getElementById("slide1");
+const slide2 = document.getElementById("slide2");
+
+// Slide 1 → Slide 2
+yesBtn.addEventListener("click", function () {
+    slide1.classList.remove('active');
+    setTimeout(() => {
+        slide2.classList.add('active');
+        startInfiniteHearts();
+    }, 500);
+});
+
+// No button dodging
+noBtn.addEventListener("mouseover", function () {
+    const maxX = window.innerWidth - noBtn.offsetWidth;
+    const maxY = window.innerHeight - noBtn.offsetHeight;
+    noBtn.style.left = Math.random() * maxX + "px";
+    noBtn.style.top = Math.random() * maxY + "px";
+});
+
+// Infinite heart confetti
+function startInfiniteHearts() {
+    setInterval(() => {
+        createHeart();
+        createHeart(); // double spawn for faster effect
+    }, 100); // spawn every 0.1s
+}
+
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+
+    // Random starting position anywhere on the screen
+    heart.style.setProperty('--x', Math.random()*window.innerWidth + 'px');
+    heart.style.setProperty('--y', Math.random()*window.innerHeight + 'px');
+    heart.style.setProperty('--dx', (Math.random()*400 - 200) + 'px'); // drift left/right
+    heart.style.setProperty('--s', (40 + Math.random()*10)/40); // scale
+    heart.style.setProperty('--r', Math.random()*360 + 'deg');
+
+    // Random size
+    let size = 40 + Math.random()*10;
+    heart.style.width = size + 'px';
+    heart.style.height = size + 'px';
+
+    // Random speed
+    heart.style.animationDuration = 3 + Math.random()*3 + 's';
+    heart.style.animationDelay = Math.random()*3 + 's';
+
+    slide2.appendChild(heart);
+
+    // Remove heart after animation to prevent memory overload
+    setTimeout(() => { heart.remove(); }, 6000);
+}
+</script>
+
+</body>
+</html>
